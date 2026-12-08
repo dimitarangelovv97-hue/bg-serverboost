@@ -4,214 +4,537 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>BG ServerBoost</title>
+<meta name="theme-color" content="#030611">
+<meta name="description" content="BG ServerBoost - Gaming Server Monitoring and Advertising Platform">
+<title>BG ServerBoost | Gaming Network</title>
+<link rel="stylesheet" href="style.css?v=2">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#080d18;color:#fff;font-family:Arial,sans-serif}
-header{background:#111827;padding:20px;border-bottom:1px solid #263349}
-.logo{font-size:25px;font-weight:900;color:#38bdf8}
-nav{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
-nav a{background:#1e293b;color:#fff;padding:10px;border-radius:6px;text-decoration:none;font-size:13px}
-main{max-width:1200px;margin:auto;padding:16px}
-section,.card{background:#111827;border:1px solid #263349;border-radius:12px;padding:18px;margin-bottom:15px}
-.hero{text-align:center;background:linear-gradient(135deg,#172554,#111827);padding:30px}
-h1,h2,h3{margin-top:0}
-p{color:#94a3b8;line-height:1.6}
-input,textarea,select{width:100%;padding:13px;background:#080d18;color:white;border:1px solid #334155;border-radius:8px;margin:6px 0}
-button{border:0;border-radius:7px;padding:12px;background:#2563eb;color:white;font-weight:bold;cursor:pointer;margin:4px 2px}
-button:disabled{opacity:.5;cursor:default}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:15px 0}
-.stat{background:#111827;border-radius:10px;text-align:center;padding:18px 4px}
-.stat strong{display:block;font-size:25px;color:#38bdf8}
-.stat small{color:#94a3b8}
-.gold{color:#fbbf24}
-.green{color:#22c55e}
-.red{color:#ef4444}
-.muted{color:#94a3b8}
-.danger{background:#991b1b}
-.secondary{background:#334155}
-.page{display:none}
-.page.active{display:block}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
-footer{text-align:center;padding:25px;color:#64748b}
-#notice{white-space:pre-wrap;padding:12px;color:#38bdf8}
-.server{border-bottom:1px solid #334155;padding:16px 0;overflow-wrap:anywhere}
-dialog{background:#111827;color:white;border:1px solid #334155;border-radius:12px;width:94%;max-width:500px}
-dialog::backdrop{background:#000b}
+nav a.selected {
+  color:#00eaff;
+  border-color:#00eaff;
+  box-shadow:0 0 15px #00eaff33;
+}
+.network-label {
+  color:#00eaff;
+  font-size:12px;
+  letter-spacing:3px;
+  font-weight:800;
+  margin-bottom:15px;
+}
+.hero-buttons {
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:center;
+  gap:10px;
+}
+.section-heading {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:10px;
+  margin:20px 0;
+}
+.server-meta {
+  display:flex;
+  gap:15px;
+  flex-wrap:wrap;
+  font-size:13px;
+  color:#91a4bf;
+}
+.player-bar {
+  height:6px;
+  background:#030611;
+  border-radius:10px;
+  overflow:hidden;
+  margin:12px 0;
+}
+.player-fill {
+  height:100%;
+  background:linear-gradient(90deg,#00eaff,#a855f7);
+  box-shadow:0 0 10px #00eaff;
+  transition:width .5s;
+}
+#notice:not(:empty) {
+  background:#10243c;
+  border:1px solid #00eaff44;
+  border-radius:10px;
+  margin-bottom:15px;
+}
+#particles {
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  z-index:-1;
+}
+.particle {
+  position:absolute;
+  width:3px;
+  height:3px;
+  background:#00eaff;
+  border-radius:50%;
+  box-shadow:0 0 10px #00eaff;
+  animation:floatParticle linear infinite;
+}
+@keyframes floatParticle {
+  from {transform:translateY(100vh);opacity:0}
+  20% {opacity:.7}
+  80% {opacity:.5}
+  to {transform:translateY(-20vh);opacity:0}
+}
+.footer-links {
+  display:flex;
+  justify-content:center;
+  flex-wrap:wrap;
+  gap:15px;
+  margin:15px 0;
+}
+.footer-links a {
+  color:#91a4bf;
+  text-decoration:none;
+}
+[hidden] {display:none!important}
+@media(prefers-reduced-motion:reduce){
+  #particles{display:none}
+}
 </style>
 </head>
+
 <body>
+
+<div id="particles" aria-hidden="true"></div>
 
 <header>
 <div class="logo">⚡ BG SERVERBOOST</div>
 <p id="account">Гост</p>
+
 <nav>
 <a href="#home">Начало</a>
 <a href="#servers">Мониторинг</a>
 <a href="#ranking">Класация</a>
 <a href="#add">Добави сървър</a>
-<a href="#services">BOOST</a>
+<a href="#services">BOOST услуги</a>
 <a href="#favorites">Любими</a>
-<a href="#profile">Профил</a>
+<a href="#profile">Моят профил</a>
 <a href="#news">Новини</a>
 <a href="#support">Поддръжка</a>
-<a href="#auth">Вход / Регистрация</a>
+<a href="#auth" id="authLink">Вход / Регистрация</a>
 </nav>
 </header>
 
 <main>
+
 <div id="notice" role="status"></div>
 
+<!-- HOME -->
+
 <section id="home" class="page">
+
 <div class="hero">
+<div class="network-label">
+NEXT GENERATION GAMING NETWORK
+</div>
+
 <h1>BG SERVERBOOST</h1>
-<p>Мониторинг и реклама на Counter-Strike 1.6 сървъри</p>
-<button onclick="location.hash='add'">Добави сървър</button>
-<button onclick="location.hash='servers'">Всички сървъри</button>
+
+<p>
+Откривай. Играй. Доминирай.
+</p>
+
+<p>
+Платформа за мониторинг и реклама
+на Counter-Strike 1.6 сървъри.
+</p>
+
+<div class="hero-buttons">
+<button onclick="location.hash='add'">
++ Добави сървър
+</button>
+
+<button class="secondary"
+onclick="location.hash='servers'">
+Разгледай сървърите
+</button>
 </div>
+</div>
+
 <div class="stats">
-<div class="stat"><strong id="total">0</strong><small>Сървъри</small></div>
-<div class="stat"><strong id="online">—</strong><small>Онлайн</small></div>
-<div class="stat"><strong id="players">—</strong><small>Играчи</small></div>
+<div class="stat">
+<strong id="total">—</strong>
+<small>Сървъри</small>
 </div>
-<h2 class="gold">👑 Промотирани сървъри</h2>
+
+<div class="stat">
+<strong id="online">—</strong>
+<small>Онлайн</small>
+</div>
+
+<div class="stat">
+<strong id="players">—</strong>
+<small>Играчи</small>
+</div>
+</div>
+
+<div class="section-heading">
+<h2 class="gold">💎 DIAMOND & PREMIUM</h2>
+<button onclick="location.hash='services'">
+BOOST услуги
+</button>
+</div>
+
 <div id="featured"></div>
-<h2>Последно добавени</h2>
+
+<div class="section-heading">
+<h2>Последно добавени сървъри</h2>
+</div>
+
 <div id="latest"></div>
+
 </section>
 
+<!-- MONITORING -->
+
 <section id="servers" class="page">
-<h2>🎮 Мониторинг</h2>
-<input id="search" placeholder="Търси по име, IP или карта">
+
+<h2>SERVER BROWSER</h2>
+
+<p>Открий своя следващ любим сървър.</p>
+
+<input id="search"
+placeholder="Търси по име, IP или карта">
+
 <select id="filter">
 <option value="all">Всички сървъри</option>
 <option value="online">Онлайн</option>
 <option value="offline">Офлайн</option>
 <option value="unknown">Непроверени</option>
 </select>
-<button onclick="refresh()">Обнови</button>
+
+<select id="sort">
+<option value="new">Най-нови</option>
+<option value="players">Най-много играчи</option>
+<option value="votes">Най-много гласове</option>
+<option value="name">По име</option>
+</select>
+
+<button onclick="refresh()">Обнови списъка</button>
+
 <div id="serverList"></div>
+
 </section>
 
+<!-- RANKING -->
+
 <section id="ranking" class="page">
-<h2>🏆 Класация по гласове</h2>
+<h2>🏆 TOP SERVER RANKING</h2>
+<p>Класация според гласовете на потребителите.</p>
 <div id="rankingList"></div>
 </section>
 
+<!-- ADD SERVER -->
+
 <section id="add" class="page">
+
 <h2>Добави сървър</h2>
+
 <form id="addForm">
-<input id="serverName" placeholder="Име на сървъра" maxlength="100" required>
-<input id="serverIP" placeholder="IPv4 адрес" required>
-<input id="serverPort" type="number" value="27015" min="1" max="65535" required>
+
+<input id="serverName"
+placeholder="Име на сървъра"
+maxlength="100" required>
+
+<input id="serverIP"
+placeholder="IPv4 адрес"
+required>
+
+<input id="serverPort"
+type="number"
+value="27015"
+min="1"
+max="65535"
+required>
+
 <select id="country">
 <option value="BG">България</option>
 <option value="DE">Германия</option>
 <option value="RO">Румъния</option>
 <option value="TR">Турция</option>
-<option value="OTHER">Друга</option>
+<option value="OTHER">Друга държава</option>
 </select>
-<textarea id="description" placeholder="Описание" maxlength="1000"></textarea>
-<button type="submit">Запази сървъра</button>
+
+<textarea id="description"
+placeholder="Описание на сървъра"
+maxlength="1000"></textarea>
+
+<button type="submit">
+Добави безплатно
+</button>
+
 </form>
 </section>
 
+<!-- SERVICES -->
+
 <section id="services" class="page">
-<h2 class="gold">🚀 Рекламни услуги</h2>
-<p>Плащанията все още не са активирани.</p>
+
+<h2 class="gold">PREMIUM BOOST SERVICES</h2>
+
+<p>
+Изведи своя сървър пред останалите.
+Покупките все още не са активирани.
+</p>
+
 <div id="serviceList" class="grid"></div>
+
 </section>
 
+<!-- FAVORITES -->
+
 <section id="favorites" class="page">
-<h2>⭐ Любими сървъри</h2>
+<h2>Моите любими сървъри</h2>
 <div id="favoriteList"></div>
 </section>
 
+<!-- PROFILE -->
+
 <section id="profile" class="page">
-<h2>Моят профил</h2>
+
+<h2>USER CONTROL PANEL</h2>
+
 <div id="profileInfo"></div>
+
 <form id="profileForm">
-<input id="username" placeholder="Потребителско име" maxlength="40" required>
-<button type="submit">Запази профила</button>
+
+<input id="username"
+placeholder="Потребителско име"
+maxlength="40" required>
+
+<button type="submit">
+Запази профила
+</button>
+
 </form>
-<button onclick="logout()" class="danger">Изход</button>
+
+<button id="logoutButton"
+class="danger"
+onclick="logout()">
+Изход
+</button>
+
 <h2>Моите сървъри</h2>
+
 <div id="myServers"></div>
+
 </section>
 
+<!-- NEWS -->
+
 <section id="news" class="page">
-<h2>📰 Новини</h2>
+<h2>Новини и обновления</h2>
 <div id="newsList"></div>
 </section>
 
+<!-- SUPPORT -->
+
 <section id="support" class="page">
-<h2>🎫 Поддръжка</h2>
+
+<h2>SUPPORT CENTER</h2>
+
 <form id="ticketForm">
-<input id="subject" placeholder="Заглавие" maxlength="150" required>
-<textarea id="message" placeholder="Опиши проблема" maxlength="3000" required></textarea>
-<button type="submit">Изпрати тикет</button>
+
+<input id="subject"
+placeholder="Заглавие"
+maxlength="150" required>
+
+<textarea id="message"
+placeholder="Опиши проблема"
+maxlength="3000" required></textarea>
+
+<button type="submit">
+Създай тикет
+</button>
+
 </form>
+
 <h3>Моите тикети</h3>
+
 <div id="ticketList"></div>
+
 </section>
+
+<!-- AUTH -->
 
 <section id="auth" class="page">
-<h2>Вход и регистрация</h2>
-<input id="email" type="email" placeholder="Имейл">
-<input id="password" type="password" placeholder="Парола (поне 8 символа)">
-<button onclick="login()">Вход</button>
-<button onclick="register()">Регистрация</button>
-<button class="secondary" onclick="resetPassword()">Забравена парола</button>
+
+<h2>Вход в BG ServerBoost</h2>
+
+<form id="authForm">
+
+<input id="email"
+type="email"
+placeholder="Имейл"
+autocomplete="email"
+required>
+
+<input id="password"
+type="password"
+placeholder="Парола"
+autocomplete="current-password"
+minlength="8"
+required>
+
+<button type="submit">Вход</button>
+
+<button type="button"
+onclick="register()">
+Регистрация
+</button>
+
+<button type="button"
+class="secondary"
+onclick="resetPassword()">
+Забравена парола
+</button>
+
+</form>
+
 </section>
 
+<!-- PASSWORD RECOVERY -->
+
+<section id="recovery" class="page">
+
+<h2>Нова парола</h2>
+
+<form id="recoveryForm">
+<input id="newPassword"
+type="password"
+autocomplete="new-password"
+minlength="8"
+placeholder="Нова парола"
+required>
+<button type="submit">Запази паролата</button>
+</form>
+
+</section>
+
+<!-- SERVER DETAILS -->
+
 <dialog id="details">
+
 <div id="detailContent"></div>
-<button class="secondary" onclick="document.getElementById('details').close()">Затвори</button>
+
+<button class="secondary"
+onclick="document.getElementById('details').close()">
+Затвори
+</button>
+
 </dialog>
+
+<!-- EDIT SERVER -->
 
 <dialog id="editDialog">
+
 <h2>Редактиране на сървър</h2>
+
 <form id="editForm">
+
 <input id="editId" type="hidden">
-<input id="editName" required maxlength="100">
-<textarea id="editDescription" maxlength="1000"></textarea>
+
+<input id="editName"
+maxlength="100" required>
+
+<textarea id="editDescription"
+maxlength="1000"></textarea>
+
 <button type="submit">Запази</button>
-<button type="button" class="secondary" onclick="document.getElementById('editDialog').close()">Отказ</button>
+
+<button type="button"
+class="secondary"
+onclick="document.getElementById('editDialog').close()">
+Отказ
+</button>
+
 </form>
+
 </dialog>
 
+<!-- TICKET DETAILS -->
+
 <dialog id="ticketDialog">
+
 <div id="ticketContent"></div>
+
 <form id="replyForm">
+
 <input id="replyId" type="hidden">
-<textarea id="replyMessage" required maxlength="3000" placeholder="Отговор"></textarea>
+
+<textarea id="replyMessage"
+maxlength="3000"
+placeholder="Твоят отговор"
+required></textarea>
+
 <button type="submit">Изпрати</button>
+
 </form>
-<button class="secondary" onclick="document.getElementById('ticketDialog').close()">Затвори</button>
+
+<button class="secondary"
+onclick="document.getElementById('ticketDialog').close()">
+Затвори
+</button>
+
 </dialog>
 
 </main>
 
-<footer>© 2026 BG ServerBoost</footer>
+<footer>
+
+<div class="logo">BG SERVERBOOST</div>
+
+<p>Next Generation Gaming Network</p>
+
+<div class="footer-links">
+<a href="#home">Начало</a>
+<a href="#servers">Сървъри</a>
+<a href="#services">Реклама</a>
+<a href="#support">Поддръжка</a>
+</div>
+
+© 2026 BG ServerBoost
+
+</footer>
 
 <script>
+
+// SUPABASE CONNECTION
+
 const db = supabase.createClient(
 'https://paeazpjsjpipparqdkta.supabase.co',
 'sb_publishable_gNznTDBCVKvHbmQSz32eLg_nmYpIyes'
 );
 
 const $ = id => document.getElementById(id);
+
 let user = null;
 let servers = [];
 let favorites = [];
 let promotions = [];
+let loading = false;
+
+// SECURITY
 
 function esc(value){
-return String(value ?? '').replace(/[&<>"']/g,c=>({
-'&':'&amp;','<':'&lt;','>':'&gt;',
-'"':'&quot;',"'":'&#39;'
-}[c]));
+return String(value ?? '').replace(
+/[&<>"']/g,c=>({
+'&':'&amp;',
+'<':'&lt;',
+'>':'&gt;',
+'"':'&quot;',
+"'":'&#39;'
+}[c])
+);
 }
 
 function notify(text){
@@ -229,375 +552,965 @@ notify('Първо влез в профила си.');
 return false;
 }
 
+// PARTICLE EFFECTS
+
+const particleCount =
+window.innerWidth < 600 ? 15 : 35;
+
+for(let i=0;i<particleCount;i++){
+const p=document.createElement('span');
+p.className='particle';
+p.style.left=Math.random()*100+'%';
+p.style.animationDuration=
+(10+Math.random()*15)+'s';
+p.style.animationDelay=
+(-Math.random()*20)+'s';
+$('particles').appendChild(p);
+}
+
+// NAVIGATION
+
 function route(){
+
 let page=location.hash.slice(1)||'home';
-if(!document.getElementById(page)?.classList.contains('page'))page='home';
-document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+
+if(!$(page)?.classList.contains('page')){
+page='home';
+}
+
+document.querySelectorAll('.page')
+.forEach(p=>p.classList.remove('active'));
+
 $(page).classList.add('active');
+
+document.querySelectorAll('nav a')
+.forEach(a=>{
+a.classList.toggle(
+'selected',
+a.getAttribute('href')==='#'+page
+);
+});
+
+window.scrollTo(0,0);
 }
 
 window.addEventListener('hashchange',route);
 
+// AUTHENTICATION
+
 async function register(){
+
 const email=$('email').value.trim();
 const password=$('password').value;
-if(password.length<8)return notify('Паролата трябва да е поне 8 символа.');
-const {error,data}=await db.auth.signUp({
+
+if(!$('email').checkValidity()){
+return notify('Въведи валиден имейл.');
+}
+
+if(password.length<8){
+return notify('Паролата трябва да е поне 8 символа.');
+}
+
+const {data,error}=await db.auth.signUp({
 email,password,
-options:{emailRedirectTo:location.origin}
+options:{
+emailRedirectTo:location.origin
+}
 });
+
 if(error)return fail(error);
-notify(data.session?'Регистрацията е успешна.':'Провери имейла си за потвърждение.');
+
+notify(data.session
+?'Регистрацията е успешна.'
+:'Провери имейла си за потвърждение.');
 }
 
 async function login(){
+
 const {error}=await db.auth.signInWithPassword({
 email:$('email').value.trim(),
 password:$('password').value
 });
+
 if(error)return fail(error);
+
+$('password').value='';
 location.hash='profile';
 notify('Успешен вход!');
 }
 
+$('authForm').onsubmit=e=>{
+e.preventDefault();
+login();
+};
+
 async function logout(){
+
 const {error}=await db.auth.signOut();
+
 if(error)return fail(error);
+
+user=null;
+favorites=[];
 location.hash='home';
 notify('Излезе от профила си.');
 }
 
 async function resetPassword(){
+
+if(!$('email').checkValidity()){
+return notify('Въведи валиден имейл.');
+}
+
 const {error}=await db.auth.resetPasswordForEmail(
 $('email').value.trim(),
 {redirectTo:location.origin}
 );
+
 if(error)return fail(error);
+
 notify('Провери имейла си.');
 }
 
+$('recoveryForm').onsubmit=async e=>{
+
+e.preventDefault();
+
+const {error}=await db.auth.updateUser({
+password:$('newPassword').value
+});
+
+if(error)return fail(error);
+
+$('newPassword').value='';
+location.hash='profile';
+notify('Паролата е променена.');
+};
+
 db.auth.onAuthStateChange((event,session)=>{
+
 user=session?.user||null;
-$('account').textContent=user?user.email:'Гост';
-setTimeout(async()=>{
+
+$('account').textContent=user
+?user.email
+:'Гост';
+
+$('authLink').hidden=!!user;
+$('logoutButton').hidden=!user;
+$('profileForm').hidden=!user;
+
 if(event==='PASSWORD_RECOVERY'){
-const password=prompt('Въведи нова парола (поне 8 символа)');
-if(password&&password.length>=8){
-const {error}=await db.auth.updateUser({password});
-if(error)fail(error);
-else notify('Паролата е променена.');
+location.hash='recovery';
 }
-}
+
+setTimeout(async()=>{
 await refresh();
 await loadProfile();
 await loadTickets();
 },0);
+
 });
 
+// ADD SERVER
+
 function validIP(ip){
+
 const parts=ip.split('.');
-return parts.length===4&&parts.every(p=>
-/^\d{1,3}$/.test(p)&&Number(p)<=255
+
+return parts.length===4 &&
+parts.every(p=>
+/^\d{1,3}$/.test(p)&&
+Number(p)<=255
 );
 }
 
 $('addForm').onsubmit=async e=>{
+
 e.preventDefault();
+
 if(!requireUser())return;
+
 const ip=$('serverIP').value.trim();
-if(!validIP(ip))return notify('Въведи валиден IPv4 адрес.');
+
+if(!validIP(ip)){
+return notify('Невалиден IPv4 адрес.');
+}
+
+const name=$('serverName').value.trim();
+
+if(!name)return notify('Въведи име.');
+
 const {error}=await db.from('servers').insert({
+
 owner_id:user.id,
-name:$('serverName').value.trim(),
+name,
 ip,
 port:Number($('serverPort').value),
 game:'CS 1.6',
 country:$('country').value,
-description:$('description').value
+description:$('description').value.trim()
+
 });
-if(error)return fail(error);
+
+if(error){
+
+if(error.code==='23505'){
+return notify('Този IP адрес и порт вече са добавени.');
+}
+
+return fail(error);
+}
+
 e.target.reset();
+
 await refresh();
+
 location.hash='servers';
+
 notify('Сървърът е добавен успешно!');
+
 };
 
+// SERVER STATUS
+
 function statusOf(s){
+
 const st=s.server_status;
+
 if(!st?.last_check)return 'unknown';
-if(Date.now()-new Date(st.last_check).getTime()>600000)return 'unknown';
+
+if(Date.now()-new Date(st.last_check).getTime()>600000){
+return 'unknown';
+}
+
 return st.online?'online':'offline';
 }
 
+function serverAddress(s){
+return String(s.ip).split('/')[0]+':'+s.port;
+}
+
+function isPromoted(s){
+return promotions.some(p=>
+p.server_id===s.id &&
+new Date(p.starts_at)<=new Date() &&
+new Date(p.expires_at)>new Date()
+);
+}
+
+// SERVER CARD
+
 function serverCard(s){
+
 const st=s.server_status||{};
 const status=statusOf(s);
+
 const own=user&&s.owner_id===user.id;
 const favorite=favorites.includes(s.id);
-const promoted=promotions.some(p=>p.server_id===s.id);
-return `<div class="server">
-${promoted?'<span class="gold">👑 PREMIUM</span>':''}
+const promoted=isPromoted(s);
+
+const percentage=
+status==='online'&&Number(st.max_players)>0
+?Math.max(0,Math.min(100,
+Number(st.players)/Number(st.max_players)*100))
+:0;
+
+return `
+<div class="server">
+
+${promoted
+?'<div class="gold">💎 PREMIUM SERVER</div>'
+:''}
+
 <h3>${esc(s.name)}</h3>
-<p>${esc(s.ip)}:${s.port} • ${esc(s.country)}</p>
-<span class="${status==='online'?'green':status==='offline'?'red':'muted'}">
-${status==='online'?'● ONLINE':status==='offline'?'● OFFLINE':'● Непроверен'}
-</span>
-<p>Играчи: ${status==='unknown'?'—':Number(st.players||0)+'/'+Number(st.max_players||0)}
- | Карта: ${status==='unknown'?'—':esc(st.map||'—')}</p>
-<p>Гласове: ${Number(s.votes||0)}</p>
-<button onclick="showDetails('${s.id}')">Детайли</button>
-<button onclick="vote('${s.id}')">Гласувай</button>
-<button class="secondary" onclick="toggleFavorite('${s.id}')">${favorite?'★ Премахни':'☆ Любими'}</button>
-<button class="secondary" onclick="copyIP('${s.id}')">Копирай IP</button>
-${own?`<button onclick="editServer('${s.id}')">Редактирай</button>
-<button class="danger" onclick="deleteServer('${s.id}')">Изтрий</button>`:''}
+
+<div class="server-meta">
+
+<span>${esc(serverAddress(s))}</span>
+
+<span>${esc(s.country)}</span>
+
+<span>${esc(s.game)}</span>
+
+</div>
+
+<p class="${
+status==='online'?'green':
+status==='offline'?'red':'muted'
+}">
+
+${status==='online'?'● ONLINE':
+status==='offline'?'● OFFLINE':
+'● НЕПРОВЕРЕН'}
+
+</p>
+
+<div class="server-meta">
+
+<span>Играчи: ${
+status==='unknown'
+?'—'
+:Number(st.players||0)+'/'+Number(st.max_players||0)
+}</span>
+
+<span>Карта: ${
+status==='unknown'
+?'—'
+:esc(st.map||'—')
+}</span>
+
+</div>
+
+<div class="player-bar">
+<div class="player-fill"
+style="width:${percentage}%"></div>
+</div>
+
+<p>Гласове: ${
+s.votes===null?'—':Number(s.votes||0)
+}</p>
+
+<button onclick="showDetails('${s.id}')">
+Детайли
+</button>
+
+<button onclick="vote('${s.id}')">
+Гласувай
+</button>
+
+<button class="secondary"
+onclick="toggleFavorite('${s.id}')">
+${favorite?'★ Премахни':'☆ Любими'}
+</button>
+
+<button class="secondary"
+onclick="copyIP('${s.id}')">
+Копирай IP
+</button>
+
+${own?`
+<button onclick="editServer('${s.id}')">
+Редактирай
+</button>
+
+<button class="danger"
+onclick="deleteServer('${s.id}')">
+Изтрий
+</button>
+`:''}
+
 </div>`;
 }
 
+// RENDER SERVERS
+
 function renderServers(){
+
 const q=$('search').value.toLowerCase();
 const filter=$('filter').value;
-const filtered=servers.filter(s=>
-(s.name+' '+s.ip+' '+(s.server_status?.map||'')).toLowerCase().includes(q)
-&&(filter==='all'||statusOf(s)===filter));
-const empty='<p>Няма сървъри.</p>';
-$('serverList').innerHTML=filtered.map(serverCard).join('')||empty;
-$('latest').innerHTML=servers.slice(0,5).map(serverCard).join('')||empty;
-$('rankingList').innerHTML=[...servers].sort((a,b)=>b.votes-a.votes).map(serverCard).join('')||empty;
-$('featured').innerHTML=servers.filter(s=>promotions.some(p=>p.server_id===s.id)).map(serverCard).join('')||empty;
-$('favoriteList').innerHTML=user?servers.filter(s=>favorites.includes(s.id)).map(serverCard).join('')||empty:'<p>Влез в профила си.</p>';
-$('myServers').innerHTML=user?servers.filter(s=>s.owner_id===user.id).map(serverCard).join('')||empty:'<p>Влез в профила си.</p>';
+const sort=$('sort').value;
+
+let filtered=servers.filter(s=>
+
+(s.name+' '+s.ip+' '+(s.server_status?.map||''))
+.toLowerCase().includes(q)
+
+&&(filter==='all'||statusOf(s)===filter)
+
+);
+
+if(sort==='players'){
+filtered.sort((a,b)=>
+(statusOf(b)==='online'?Number(b.server_status.players):0)
+-(statusOf(a)==='online'?Number(a.server_status.players):0)
+);
+}
+
+if(sort==='votes'){
+filtered.sort((a,b)=>(b.votes||0)-(a.votes||0));
+}
+
+if(sort==='name'){
+filtered.sort((a,b)=>a.name.localeCompare(b.name));
+}
+
+filtered.sort((a,b)=>
+Number(isPromoted(b))-Number(isPromoted(a))
+);
+
+const empty='<p>Няма добавени сървъри.</p>';
+
+$('serverList').innerHTML=
+filtered.map(serverCard).join('')||empty;
+
+$('latest').innerHTML=
+servers.slice(0,5).map(serverCard).join('')||empty;
+
+$('rankingList').innerHTML=
+[...servers]
+.sort((a,b)=>(b.votes||0)-(a.votes||0))
+.map((s,i)=>`<h3>#${i+1}</h3>${serverCard(s)}`)
+.join('')||empty;
+
+$('featured').innerHTML=
+servers.filter(isPromoted)
+.map(serverCard).join('')
+||'<p>Все още няма активни премиум позиции.</p>';
+
+$('favoriteList').innerHTML=user
+?servers.filter(s=>favorites.includes(s.id))
+.map(serverCard).join('')||empty
+:'<p>Влез в профила си.</p>';
+
+$('myServers').innerHTML=user
+?servers.filter(s=>s.owner_id===user.id)
+.map(serverCard).join('')||empty
+:'<p>Влез в профила си.</p>';
+
 $('total').textContent=servers.length;
-const checked=servers.filter(s=>statusOf(s)!=='unknown');
-$('online').textContent=checked.length?checked.filter(s=>statusOf(s)==='online').length:'—';
-$('players').textContent=checked.length?checked.filter(s=>statusOf(s)==='online').reduce((n,s)=>n+Number(s.server_status.players||0),0):'—';
+
+const checked=servers.filter(s=>
+statusOf(s)!=='unknown');
+
+const online=checked.filter(s=>
+statusOf(s)==='online');
+
+$('online').textContent=
+checked.length?online.length:'—';
+
+$('players').textContent=
+checked.length
+?online.reduce((n,s)=>
+n+Number(s.server_status.players||0),0)
+:'—';
+
 }
 
 $('search').oninput=renderServers;
 $('filter').onchange=renderServers;
+$('sort').onchange=renderServers;
+
+// DATABASE REFRESH
 
 async function refresh(){
+
+if(loading)return;
+
+loading=true;
+
+try{
+
 const {data,error}=await db.from('servers')
 .select('*,server_status(*)')
 .order('created_at',{ascending:false});
+
 if(error)return fail(error);
+
 servers=data||[];
 
 await Promise.all(servers.map(async s=>{
-const {data,error}=await db.rpc('get_vote_count',{target_server:s.id});
-s.votes=error?0:Number(data||0);
+
+const {data,error}=await db.rpc(
+'get_vote_count',
+{target_server:s.id}
+);
+
+s.votes=error?null:Number(data||0);
+
 }));
 
-const promo=await db.from('promotions').select('*');
+const promo=await db.from('promotions')
+.select('*');
+
+if(promo.error)fail(promo.error);
+
 promotions=promo.data||[];
 
 favorites=[];
+
 if(user){
-const fav=await db.from('favorites').select('server_id').eq('user_id',user.id);
+
+const fav=await db.from('favorites')
+.select('server_id')
+.eq('user_id',user.id);
+
+if(fav.error)fail(fav.error);
+
 favorites=(fav.data||[]).map(f=>f.server_id);
+
 }
+
 renderServers();
-await loadServices();
-await loadNews();
+
+await Promise.all([
+loadServices(),
+loadNews()
+]);
+
+}catch(error){
+
+fail(error);
+
+}finally{
+
+loading=false;
+
 }
+
+}
+
+// VOTING
 
 async function vote(id){
+
 if(!requireUser())return;
+
 const {error}=await db.from('votes').insert({
-server_id:id,user_id:user.id
+server_id:id,
+user_id:user.id
 });
+
 if(error){
-if(error.code==='23505')return notify('Вече си гласувал за този сървър днес.');
+
+if(error.code==='23505'){
+return notify('Вече си гласувал днес.');
+}
+
 return fail(error);
+
 }
+
 notify('Гласът ти е записан!');
+
 await refresh();
+
 }
+
+// FAVORITES
 
 async function toggleFavorite(id){
+
 if(!requireUser())return;
+
 let result;
+
 if(favorites.includes(id)){
-result=await db.from('favorites').delete()
-.eq('user_id',user.id).eq('server_id',id);
+
+result=await db.from('favorites')
+.delete()
+.eq('user_id',user.id)
+.eq('server_id',id);
+
 }else{
+
 result=await db.from('favorites').insert({
-user_id:user.id,server_id:id
+user_id:user.id,
+server_id:id
 });
+
 }
+
 if(result.error)return fail(result.error);
+
 await refresh();
+
 }
+
+// COPY IP
 
 async function copyIP(id){
+
 const s=servers.find(s=>s.id===id);
+
 if(!s)return;
+
 try{
-await navigator.clipboard.writeText(s.ip+':'+s.port);
+
+await navigator.clipboard.writeText(
+serverAddress(s)
+);
+
 notify('IP адресът е копиран.');
+
 }catch{
-prompt('Копирай IP адреса:',s.ip+':'+s.port);
-}
+
+prompt('Копирай адреса:',serverAddress(s));
+
 }
 
+}
+
+// EDIT SERVER
+
 function editServer(id){
+
 if(!requireUser())return;
-const s=servers.find(s=>s.id===id&&s.owner_id===user.id);
+
+const s=servers.find(s=>
+s.id===id&&s.owner_id===user.id
+);
+
 if(!s)return;
+
 $('editId').value=id;
 $('editName').value=s.name;
 $('editDescription').value=s.description||'';
+
 $('editDialog').showModal();
+
 }
 
 $('editForm').onsubmit=async e=>{
+
 e.preventDefault();
+
 if(!requireUser())return;
-const {error}=await db.from('servers').update({
-name:$('editName').value.trim(),
-description:$('editDescription').value
-}).eq('id',$('editId').value).eq('owner_id',user.id);
+
+const name=$('editName').value.trim();
+
+if(!name)return notify('Въведи име.');
+
+const {error}=await db.from('servers')
+.update({
+name,
+description:$('editDescription').value.trim()
+})
+.eq('id',$('editId').value)
+.eq('owner_id',user.id);
+
 if(error)return fail(error);
+
 $('editDialog').close();
+
 await refresh();
+
 notify('Промените са запазени.');
+
 };
 
+// DELETE SERVER
+
 async function deleteServer(id){
+
 if(!requireUser())return;
-if(!confirm('Да изтрия ли сървъра?'))return;
-const {error}=await db.from('servers').delete()
-.eq('id',id).eq('owner_id',user.id);
-if(error)return fail(error);
-await refresh();
-notify('Сървърът е изтрит.');
+
+if(!confirm('Сигурен ли си, че искаш да изтриеш сървъра?')){
+return;
 }
+
+const {error}=await db.from('servers')
+.delete()
+.eq('id',id)
+.eq('owner_id',user.id);
+
+if(error)return fail(error);
+
+await refresh();
+
+notify('Сървърът е изтрит.');
+
+}
+
+// SERVER DETAILS
 
 async function showDetails(id){
+
 const s=servers.find(s=>s.id===id);
+
 if(!s)return;
+
 const {data,error}=await db.from('server_stats')
-.select('*').eq('server_id',id)
-.order('recorded_at',{ascending:false}).limit(30);
+.select('*')
+.eq('server_id',id)
+.order('recorded_at',{ascending:false})
+.limit(30);
+
 $('detailContent').innerHTML=`
+
 <h2>${esc(s.name)}</h2>
+
+<p>${esc(serverAddress(s))}</p>
+
 <p>${esc(s.description||'Няма описание.')}</p>
-<p>${esc(s.ip)}:${s.port}</p>
+
 <h3>История на мониторинга</h3>
-${error?'<p>Грешка при зареждане.</p>':
-(data||[]).map(r=>`<p>${esc(new Date(r.recorded_at).toLocaleString('bg-BG'))}
-— ${Number(r.players)} играчи — ${esc(r.map||'—')}</p>`).join('')||'<p>Все още няма измервания.</p>'}`;
+
+${error
+?'<p>Грешка при зареждане.</p>'
+:(data||[]).map(r=>`
+
+<div class="card">
+
+<p>${esc(
+new Date(r.recorded_at).toLocaleString('bg-BG')
+)}</p>
+
+<p>${r.online?'ONLINE':'OFFLINE'}</p>
+
+<p>Играчи: ${Number(r.players||0)}</p>
+
+<p>Карта: ${esc(r.map||'—')}</p>
+
+</div>
+
+`).join('')||'<p>Все още няма измервания.</p>'}
+
+`;
+
 $('details').showModal();
+
 }
 
+// PROFILE
+
 async function loadProfile(){
-$('profileInfo').textContent=user?user.email:'Влез в профила си.';
+
+$('profileInfo').textContent=user
+?user.email
+:'Влез в профила си.';
+
 $('username').value='';
+
 if(!user)return;
-const {data}=await db.from('profiles')
-.select('username').eq('id',user.id).maybeSingle();
+
+const {data,error}=await db.from('profiles')
+.select('username')
+.eq('id',user.id)
+.maybeSingle();
+
+if(error)return fail(error);
+
 $('username').value=data?.username||'';
+
 }
 
 $('profileForm').onsubmit=async e=>{
+
 e.preventDefault();
+
 if(!requireUser())return;
+
+const username=$('username').value.trim();
+
+if(!username)return notify('Въведи потребителско име.');
+
 const {error}=await db.from('profiles').upsert({
-id:user.id,username:$('username').value.trim()
+id:user.id,
+username
 });
+
 if(error)return fail(error);
+
 notify('Профилът е запазен.');
+
 };
 
+// BOOST SERVICES
+
 async function loadServices(){
+
 const {data,error}=await db.from('services')
-.select('*').eq('active',true);
+.select('*')
+.eq('active',true)
+.order('price');
+
 if(error)return fail(error);
+
 $('serviceList').innerHTML=(data||[]).map(s=>`
+
 <div class="card">
-<h3 class="gold">${esc(s.name)}</h3>
+
+<div class="gold">PREMIUM SERVICE</div>
+
+<h3>${esc(s.name)}</h3>
+
 <p>${esc(s.description)}</p>
+
 <h2>${Number(s.price).toFixed(2)} €</h2>
+
 <p>${Number(s.duration_days)} дни</p>
-<button disabled>Очаквайте скоро</button>
-</div>`).join('');
+
+<button disabled>
+Очаквайте скоро
+</button>
+
+</div>
+
+`).join('');
+
 }
+
+// NEWS
 
 async function loadNews(){
+
 const {data,error}=await db.from('news')
-.select('*').order('created_at',{ascending:false});
+.select('*')
+.order('created_at',{ascending:false});
+
 if(error)return fail(error);
+
 $('newsList').innerHTML=(data||[]).map(n=>`
+
 <div class="card">
+
 <h3>${esc(n.title)}</h3>
+
 <p>${esc(n.content)}</p>
-</div>`).join('')||'<p>Все още няма новини.</p>';
+
+</div>
+
+`).join('')||'<p>Все още няма новини.</p>';
+
 }
 
+// SUPPORT
+
 $('ticketForm').onsubmit=async e=>{
+
 e.preventDefault();
+
 if(!requireUser())return;
+
+const subject=$('subject').value.trim();
+const message=$('message').value.trim();
+
+if(!subject||!message){
+return notify('Попълни всички полета.');
+}
+
 const {error}=await db.from('tickets').insert({
 user_id:user.id,
-subject:$('subject').value.trim(),
-message:$('message').value.trim()
+subject,
+message
 });
+
 if(error)return fail(error);
+
 e.target.reset();
+
 notify('Тикетът е изпратен.');
+
 await loadTickets();
+
 };
 
 async function loadTickets(){
+
 if(!user){
+
 $('ticketList').textContent='Влез в профила си.';
+
 return;
+
 }
+
 const {data,error}=await db.from('tickets')
-.select('*').eq('user_id',user.id)
+.select('*')
+.eq('user_id',user.id)
 .order('created_at',{ascending:false});
+
 if(error)return fail(error);
+
 $('ticketList').innerHTML=(data||[]).map(t=>`
+
 <div class="card">
+
 <h3>${esc(t.subject)}</h3>
+
 <p>Статус: ${esc(t.status)}</p>
-<button onclick="openTicket('${t.id}')">Отвори</button>
-</div>`).join('')||'<p>Няма тикети.</p>';
+
+<button onclick="openTicket('${t.id}')">
+Отвори тикета
+</button>
+
+</div>
+
+`).join('')||'<p>Няма тикети.</p>';
+
 }
 
 async function openTicket(id){
+
 if(!requireUser())return;
+
 const {data:t,error}=await db.from('tickets')
-.select('*').eq('id',id).single();
+.select('*')
+.eq('id',id)
+.single();
+
 if(error)return fail(error);
+
 const replies=await db.from('ticket_replies')
-.select('*').eq('ticket_id',id)
+.select('*')
+.eq('ticket_id',id)
 .order('created_at');
+
 if(replies.error)return fail(replies.error);
+
 $('ticketContent').innerHTML=`
+
 <h2>${esc(t.subject)}</h2>
+
 <p>${esc(t.message)}</p>
-${(replies.data||[]).map(r=>`<div class="card"><p>${esc(r.message)}</p></div>`).join('')}`;
+
+${(replies.data||[]).map(r=>`
+
+<div class="card">
+
+<p>${esc(r.message)}</p>
+
+</div>
+
+`).join('')}
+
+`;
+
 $('replyId').value=id;
-$('replyForm').style.display=t.status==='open'?'block':'none';
-if(!$('ticketDialog').open)$('ticketDialog').showModal();
+
+$('replyForm').hidden=t.status!=='open';
+
+if(!$('ticketDialog').open){
+$('ticketDialog').showModal();
+}
+
 }
 
 $('replyForm').onsubmit=async e=>{
+
 e.preventDefault();
+
 if(!requireUser())return;
+
 const id=$('replyId').value;
-const {error}=await db.from('ticket_replies').insert({
-ticket_id:id,user_id:user.id,
-message:$('replyMessage').value.trim()
+const message=$('replyMessage').value.trim();
+
+if(!message)return;
+
+const {error}=await db.from('ticket_replies')
+.insert({
+ticket_id:id,
+user_id:user.id,
+message
 });
+
 if(error)return fail(error);
+
 $('replyMessage').value='';
+
 await openTicket(id);
+
 };
 
+// INITIALIZATION
+
 route();
+
+refresh();
+
 setInterval(refresh,60000);
+
 </script>
+
 </body>
 </html>
