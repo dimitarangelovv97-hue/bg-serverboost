@@ -1,0 +1,106 @@
+
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BG ServerBoost</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#080d18;color:#fff;font-family:Arial,sans-serif}
+header{background:#111827;padding:22px;border-bottom:1px solid #263349}
+.logo{font-size:25px;font-weight:900;color:#38bdf8}
+nav{display:flex;gap:18px;margin-top:18px;flex-wrap:wrap}
+nav a{color:#cbd5e1;text-decoration:none;font-size:14px}
+main{max-width:1100px;margin:auto;padding:16px}
+.hero{background:linear-gradient(135deg,#172554,#111827);padding:35px 20px;border-radius:16px;text-align:center;margin:15px 0}
+h1{font-size:30px}
+p{color:#94a3b8;line-height:1.6}
+button{border:0;border-radius:8px;padding:14px 20px;background:#2563eb;color:white;font-weight:bold;cursor:pointer}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:20px 0}
+.stat{background:#111827;border:1px solid #263349;padding:18px 5px;text-align:center;border-radius:12px}
+.stat strong{display:block;color:#38bdf8;font-size:26px;margin-bottom:8px}
+.stat span{font-size:12px;color:#94a3b8}
+section{background:#111827;border:1px solid #263349;border-radius:12px;padding:20px;margin-bottom:20px}
+input{width:100%;padding:15px;border:1px solid #334155;background:#080d18;color:white;border-radius:8px;margin:8px 0}
+.gold{color:#fbbf24}
+.boost{border-color:#854d0e;background:linear-gradient(135deg,#291c08,#111827)}
+.price{font-size:30px;color:#fbbf24;font-weight:bold}
+.empty{text-align:center;padding:35px 10px;color:#94a3b8}
+footer{text-align:center;padding:25px;color:#64748b;font-size:13px}
+dialog{background:#111827;color:white;border:1px solid #334155;border-radius:15px;width:90%;max-width:420px;padding:20px}
+dialog::backdrop{background:#000b}
+.close{background:#334155}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">⚡ BG SERVERBOOST</div>
+<nav>
+<a href="#">Начало</a>
+<a href="#servers">Сървъри</a>
+<a href="#boost">BOOST</a>
+<a href="#contact">Контакти</a>
+</nav>
+</header>
+
+<main>
+<div class="hero">
+<div style="color:#38bdf8">COUNTER-STRIKE 1.6</div>
+<h1>Твоят сървър. Твоят успех.</h1>
+<p>Платформа за мониторинг и реклама на игрови сървъри.</p>
+<button onclick="document.getElementById('add').showModal()">+ Добави сървър</button>
+</div>
+
+<div class="stats">
+<div class="stat"><strong>0</strong><span>Сървъри</span></div>
+<div class="stat"><strong>0</strong><span>Онлайн</span></div>
+<div class="stat"><strong>0</strong><span>Играчи</span></div>
+</div>
+
+<section class="boost" id="boost">
+<h2 class="gold">👑 PREMIUM BOOST</h2>
+<p>Рекламирай своя CS 1.6 сървър и достигни до повече играчи.</p>
+<div class="price">5 €</div>
+<p>7 дни премиум позиция</p>
+<button style="background:#b45309" onclick="alert('Плащанията все още не са активирани.')">Купи BOOST</button>
+</section>
+
+<section id="servers">
+<h2>🎮 CS 1.6 сървъри</h2>
+<input type="search" placeholder="Търси по име или IP адрес">
+<div class="empty">
+Все още няма добавени сървъри.
+</div>
+</section>
+
+<section id="contact">
+<h2>📩 Контакти</h2>
+<p>Очаквайте скоро нашата система за поддръжка.</p>
+</section>
+</main>
+
+<dialog id="add">
+<h2>Добави сървър</h2>
+<form id="serverForm">
+<input placeholder="Име на сървъра" required>
+<input placeholder="IP:PORT" required>
+<p>Регистрацията на сървъри ще бъде активирана след свързване с базата данни.</p>
+<button type="submit">Добави</button>
+<button type="button" class="close" onclick="document.getElementById('add').close()">Затвори</button>
+</form>
+</dialog>
+
+<footer>
+© 2026 BG ServerBoost<br>
+Gaming Server Monitoring Platform
+</footer>
+
+<script>
+document.getElementById('serverForm').addEventListener('submit',function(e){
+e.preventDefault();
+alert('Базата данни все още не е свързана.');
+});
+</script>
+</body>
+</html>
